@@ -182,7 +182,10 @@ export default function Item({ children, cc = {}, size = 'med', label, icon, rig
             )}
             data-disabled={disabled}
             data-active={active}
-            onClick={() => setOpen(!open)}>
+            onClick={e => {
+                props.onClick?.(e);
+                setOpen(!open);
+            }}>
             {icon !== undefined && <div className={style.icon}>
                 {icon}
             </div>}

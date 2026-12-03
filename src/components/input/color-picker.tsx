@@ -187,6 +187,9 @@ export default function ColorPicker<T extends 'hex' | 'rgb' = 'hex'>({ cc = {}, 
     const hsv = rgbEqualsHsv(rgb, color) ? color : rgbToHsv(rgb);
     const mutableColor = useRef(hsv);
 
+    // keep in sync when the value is changed externally (e.g. by a controlling ColorField)
+    if (!rgbEqualsHsv(rgb, mutableColor.current)) mutableColor.current = hsv;
+
     function update(rgb: RGB, mutate = false) {
         setRgb?.(rgb);
         onChange?.(format === 'rgb' ? rgb : rgbToHex(rgb) as any);

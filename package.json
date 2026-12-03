@@ -1,6 +1,6 @@
 {
 	"name": "@infinityfx/fluid",
-	"version": "2.2.2",
+	"version": "2.2.3",
 	"type": "module",
 	"description": "React UI library, using zero-runtime CSS-in-JS.",
 	"main": "dist/index.js",
@@ -67,36 +67,36 @@
 		"fluid": "dist/bin/cli.js"
 	},
 	"dependencies": {
-		"glob": "^13.0.6",
+		"glob": "^15.0.0",
 		"tslib": "^2.8.1"
 	},
 	"peerDependencies": {
-		"@infinityfx/lively": ">=5.0.0",
+		"@infinityfx/lively": ">=5.0.1",
 		"react": ">=19.0.0",
 		"react-dom": ">=19.0.0",
 		"react-icons": ">=5.4.0"
 	},
 	"devDependencies": {
 		"@ffmpeg-installer/ffmpeg": "^1.1.0",
-		"@infinityfx/lively": "^5.0.0",
-		"@playwright/test": "^1.50.0",
+		"@infinityfx/lively": "^5.0.1",
+		"@playwright/test": "^1.65.2",
 		"@rollup/plugin-commonjs": "^29.0.3",
 		"@rollup/plugin-node-resolve": "^16.0.3",
-		"@rollup/plugin-terser": "^1.0.0",
-		"@rollup/plugin-typescript": "^12.3.0",
+		"@rollup/plugin-terser": "^1.0.2",
+		"@rollup/plugin-typescript": "^12.3.1",
 		"@types/node": "^26.1.2",
-		"@types/react": "^19.2.17",
-		"@types/react-dom": "^19.2.3",
-		"@vitejs/plugin-react": "^4.3.4",
-		"react": "^19.2.8",
-		"react-dom": "^19.2.8",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
 		"react-icons": "^5.7.0",
-		"rollup": "^4.62.3",
+		"rollup": "^4.69.3",
 		"rollup-plugin-delete": "^3.0.2",
 		"rollup-plugin-preserve-directives": "^0.4.0",
 		"rollup-plugin-preserve-shebangs": "^0.2.0",
 		"typescript": "^6.0.3",
-		"vite": "^6.0.7"
+		"vite": "^8.4.1"
 	},
 	"sideEffects": false
 }

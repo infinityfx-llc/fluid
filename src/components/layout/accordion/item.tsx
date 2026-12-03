@@ -26,7 +26,8 @@ const styles = createStyles('accordion-item', {
         display: 'flex',
         alignItems: 'center',
         gap: 'var(--f-spacing-xsm)',
-        color: 'var(--f-clr-text-100)'
+        color: 'var(--f-clr-text-100)',
+        textAlign: 'start'
     },
 
     '.v__neutral .button': {

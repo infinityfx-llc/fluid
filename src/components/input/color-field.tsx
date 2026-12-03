@@ -12,7 +12,7 @@ import { Selectors } from '../../types';
 import { useFluid, useMediaQuery } from '../../hooks';
 
 function parsePartialHex(str: string) {
-    return `#${rgbToHex(hexToRgb(str.replace(/[^\da-f]/g, '').slice(0, 6)))}`;
+    return `#${rgbToHex(hexToRgb(str.toLowerCase().replace(/[^\da-f]/g, '').slice(0, 6)))}`;
 }
 
 const styles = createStyles('color-field', {

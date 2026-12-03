@@ -92,11 +92,15 @@ export default function CircularProgress({ children, cc = {}, size = 'med', slic
             el.current.style.setProperty('--scale', (3.6 * parseFloat(fontSize)) / parseFloat(width) + '');
         }
 
+        const element = el.current;
         const observer = new ResizeObserver(resize);
-        if (el.current) observer.observe(el.current);
+        if (element) observer.observe(element);
 
-        return () => observer.disconnect();
-    }, []);
+        return () => {
+            observer.disconnect();
+            element?.style.removeProperty('--scale');
+        };
+    }, [fixedStrokeWidth]);
 
     return <div
         {...props}
