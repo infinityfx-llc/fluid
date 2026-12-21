@@ -2,13 +2,16 @@
 
 import { classes, combineClasses, combineRefs, getAbsoluteZIndex } from "../../../src/core/utils";
 import { Selectors } from "../../../src/types";
-import { cloneElement, useState, useRef, useId, useEffect, isValidElement } from "react";
+import { cloneElement, useState, useRef, useId, useEffect, useLayoutEffect, isValidElement } from "react";
 import { createPortal } from "react-dom";
 import { createStyles } from "../../core/style";
 
 const TooltipData = {
     count: 0
 };
+
+// duration of the opacity/translate transition in ms
+const TRANSITION_DURATION = 200;
 
 const styles = createStyles('tooltip', {
     '.tooltip': {
@@ -94,7 +97,7 @@ export default function Tooltip<T extends React.ReactElement<any>>({ children, c
             state.current.touchOnly = false;
 
             const v = visibility === 'always';
-            if (v !== state.current.visible) setTimeout(() => TooltipData.count += v ? 1 : -1, 200);
+            if (v !== state.current.visible) setTimeout(() => TooltipData.count += v ? 1 : -1, TRANSITION_DURATION);
 
             return setVisible(state.current.visible = v);
         }
@@ -117,12 +120,49 @@ export default function Tooltip<T extends React.ReactElement<any>>({ children, c
 
         if (!el) return;
 
-        let frame: any;
+        window.addEventListener('touchstart', (e: TouchEvent) => {
+            if (e.target === el || el.contains(e.target as HTMLElement)) { // Needs more testing
+                state.current.touchOnly = true;
+                toggle(true, delay + .05);
+            } else {
+                toggle(false);
+            }
+        }, { signal });
+
+        const show = (e: any) => {
+            if (state.current.touchOnly ||
+                (e instanceof FocusEvent &&
+                    e.target instanceof Element &&
+                    !e.target.matches(':focus-visible'))) return;
+
+            toggle(true, delay);
+        }
+
+        el.addEventListener('mouseenter', show, { signal });
+        el.addEventListener('focus', show, { signal });
+        el.addEventListener('mouseleave', () => toggle(false), { signal });
+        el.addEventListener('blur', () => toggle(false), { signal });
+        el.addEventListener('touchend', () => toggle(null), { signal });
+
+        return () => ctrl.abort();
+    }, [visibility, delay]);
+
+    useEffect(() => toggle(visibility === 'always'), [visibility]);
+
+    // only track the anchor position while the tooltip is on screen
+    useLayoutEffect(() => {
+        // nothing to position if the tooltip has not been shown yet
+        if (!mounted || (!visible && !state.current.lastComputedPosition)) return;
+
+        // force the available space to be recalculated each time the tooltip is shown
+        if (visible) state.current.lastComputedPosition = undefined;
+
+        // when hiding, keep following the anchor until the tooltip has faded out
+        const end = visible ? Infinity : performance.now() + TRANSITION_DURATION;
+        let frame: number;
 
         // update tooltip position based on anchor position
         function update() {
-            // dont update if not visible?
-
             if (element.current && tooltip.current) {
                 const { x, y, right, bottom, width, height } = element.current.getBoundingClientRect();
                 const xhat = window.innerWidth - right;
@@ -157,50 +197,21 @@ export default function Tooltip<T extends React.ReactElement<any>>({ children, c
                         const r = window.innerWidth - l;
 
                         style.maxWidth = '';
-                        style.left = `${Math.max(tooltip.current.offsetWidth - Math.min(l, r) * 2, 0) * (l < r ? 1 : -1)}px`;
+                        style.left = '0px'; // reset previous offset, since it affects the measured width
+                        style.left = `${Math.max(tooltip.current.offsetWidth / 2 - Math.min(l, r), 0) * (l < r ? 1 : -1)}px`;
                     }
 
                     state.current.lastComputedPosition = computed;
                 }
             }
 
-            frame = requestAnimationFrame(update);
+            if (performance.now() < end) frame = requestAnimationFrame(update);
         }
 
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(update); // call position update function every animation frame
+        update(); // position before first paint, then follow the anchor every animation frame
 
-        window.addEventListener('touchstart', (e: TouchEvent) => {
-            if (e.target === el || el.contains(e.target as HTMLElement)) { // Needs more testing
-                state.current.touchOnly = true;
-                toggle(true, delay + .05);
-            } else {
-                toggle(false);
-            }
-        }, { signal });
-
-        const show = (e: any) => {
-            if (state.current.touchOnly ||
-                (e instanceof FocusEvent &&
-                    e.target instanceof Element &&
-                    !e.target.matches(':focus-visible'))) return;
-
-            toggle(true, delay);
-        }
-
-        el.addEventListener('mouseenter', show, { signal });
-        el.addEventListener('focus', show, { signal });
-        el.addEventListener('mouseleave', () => toggle(false), { signal });
-        el.addEventListener('blur', () => toggle(false), { signal });
-        el.addEventListener('touchend', () => toggle(null), { signal });
-
-        return () => {
-            cancelAnimationFrame(frame);
-            ctrl.abort();
-        }
-    }, [visibility, position, delay]);
-
-    useEffect(() => toggle(visibility === 'always'), [visibility]);
+        return () => cancelAnimationFrame(frame);
+    }, [mounted, visible, position]);
 
     // todo: if children changes to null whilst render
     // tooltip is not visible on subsequent re-renders
